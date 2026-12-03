@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-import assistantImage from "../assets/h.png";
+import { Link, useLocation } from "react-router-dom";
+import defaultAssistantImage from "../assets/hero.png";
 
 const features = [
   {
@@ -23,6 +23,10 @@ const features = [
 ];
 
 function Home() {
+  const { state } = useLocation();
+  const assistantImage = state?.assistantImage || defaultAssistantImage;
+  const assistantName = state?.assistantName;
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050816] text-white">
       <div
@@ -103,12 +107,18 @@ function Home() {
           <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-slate-900/90 to-blue-950/70 p-3 shadow-2xl shadow-blue-950/50">
             <img
               src={assistantImage}
-              alt="A glowing virtual assistant"
+              alt={
+                assistantName
+                  ? `${assistantName} virtual assistant`
+                  : "A glowing virtual assistant"
+              }
               className="aspect-[4/5] w-full rounded-[1.5rem] object-cover object-top"
             />
             <div className="absolute inset-x-3 bottom-3 rounded-b-[1.5rem] bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent px-6 pb-6 pt-16 sm:px-8 sm:pb-8">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-200">
-                Here when you need it
+                {assistantName
+                  ? `${assistantName} is ready to help`
+                  : "Here when you need it"}
               </p>
               <p className="mt-2 text-xl font-bold text-white sm:text-2xl">
                 Your day, with a little more help.

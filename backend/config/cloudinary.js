@@ -1,24 +1,25 @@
-import { v2 as cloudinary } from 'cloudinary';
-import fs from "fs";
+import { v2 as cloudinary } from "cloudinary";
+import { unlink } from "node:fs/promises";
 
+const uploadOnCloudinary = async (filePath) => {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  });
 
-const uploadOnClodinary = async (filePath)=>{
- cloudinary.config({ 
-        cloud_name: process.env.ClOUDINARY_CLOUD_NAME, 
-        api_key: process.env.ClOUDINARY_API_KEY, 
-        api_secret: process.env.ClOUDINARY_API_SECRET // Click 'View API Keys' above to copy your API secret
-    });
-
-    try{
-        const uploadResult = await cloudinary.uploader
-       .upload(filePath)
-       fs.unlinkSync(filePath)
-       return uploadResult.secure_url
+  try {
+    const result = await cloudinary.uploader.upload(filePath);
+    return result.secure_url;
+  } finally {
+    try {
+      await unlink(filePath);
+    } catch (error) {
+      if (error.code !== "ENOENT") {
+        throw error;
+      }
     }
-    catch (error) {
-        fs.unlinkSync(filePath)
-        return res.status(500).json({message: "Error uploading to Cloudinary"}        )
-    }
-}
+  }
+};
 
 export default uploadOnCloudinary;

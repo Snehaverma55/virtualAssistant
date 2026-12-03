@@ -17,7 +17,7 @@ const userSchema = new mongoose.Schema({
     assistantName:{
         type:String
     },
-    assistanImage:{
+    assistantImage:{
         type:String
     },
     history: [
