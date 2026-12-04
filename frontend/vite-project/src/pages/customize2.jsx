@@ -19,7 +19,7 @@ function Customize2() {
     }
 
     navigate("/home", {
-      state: { assistantImage, assistantName: name },
+      state: { assistantImage, assistantName: name, userName: state?.userName },
     });
   }
 
@@ -36,18 +36,14 @@ function Customize2() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pb-10 pt-5 sm:px-7 sm:pt-8 lg:px-10">
         <header className="flex items-center justify-between gap-4">
-          <Link
-            to="/home"
-            className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200"
-            aria-label="Virtual Assistant home"
-          >
+          <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-300/30 bg-sky-400/10 font-black text-sky-200">
               V
             </span>
             <span className="hidden text-xs font-bold uppercase tracking-[0.18em] text-slate-200 sm:block">
               Virtual Assistant
             </span>
-          </Link>
+          </div>
 
           <div className="flex items-center gap-3 text-xs font-semibold text-slate-400 sm:gap-4 sm:text-sm">
             <span>STEP 2 OF 2</span>
@@ -147,7 +143,7 @@ function Customize2() {
 
               <Link
                 to="/customize"
-                state={{ assistantImage }}
+                state={{ assistantImage, userName: state?.userName }}
                 className="mt-5 inline-flex w-full justify-center rounded-lg py-2 text-sm font-semibold text-slate-400 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200"
               >
                 Back to image selection

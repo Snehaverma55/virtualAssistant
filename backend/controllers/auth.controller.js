@@ -49,10 +49,6 @@ try{
     return res.status(400).json({message: "Invalid Password!"})
   
   }
-   return res.status(201).json(user)
-  const hashedPassword = await bcrypt.hash(password, 10)
-
-  
   const token = await genToken(user._id)
   res.cookie("token",token,{
     httpOnly: true,
