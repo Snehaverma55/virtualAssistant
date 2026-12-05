@@ -1,6 +1,16 @@
 import User from "../models/user.model.js"
 import bcrypt from "bcryptjs"
 import genToken from "../config/token.js"
+
+const isProduction =
+  process.env.NODE_ENV === "production" || process.env.RENDER === "true"
+const sessionCookieOptions = {
+  httpOnly: true,
+  path: "/",
+  sameSite: isProduction ? "none" : "strict",
+  secure: isProduction,
+}
+
  export const signUp = async (req, res) =>{
 try{
     const body = req.body ?? {}
@@ -32,11 +42,9 @@ try{
   })
 
   const token = await genToken(user._id)
-  res.cookie("token",token,{
-    httpOnly: true,
-    maxAge:7*24*60*60*1000,
-    sameSite: "strict",
-    secure:false
+  res.cookie("token", token, {
+    ...sessionCookieOptions,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   })
   
   return res.status(201).json(user)
@@ -72,11 +80,9 @@ try{
   
   }
   const token = await genToken(user._id)
-  res.cookie("token",token,{
-    httpOnly: true,
-    maxAge:7*24*60*60*1000,
-    sameSite: "strict",
-    secure:false
+  res.cookie("token", token, {
+    ...sessionCookieOptions,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   })
   
   return res.status(200).json(user)
@@ -89,7 +95,7 @@ try{
 
 export const logOut = async (req,res)=>{
   try{
-res.clearCookie("token")
+res.clearCookie("token", sessionCookieOptions)
 return res.status(200).json({message:"log out succssfully"})
   } catch(error){
 return res.status(500).json({message: `logout error ${error}`})
