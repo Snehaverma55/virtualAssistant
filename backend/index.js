@@ -10,12 +10,15 @@ dotenv.config()
 const app = express()
 const port = process.env.PORT || 5000
 
-const allowedOrigins = new Set(
-  (process.env.CORS_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173")
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://virtual-assistant-69i298t0i-sneha-6413.vercel.app",
+  ...(process.env.CORS_ORIGINS || "")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),
-)
+])
 
 app.use((req, res, next) => {
   const origin = req.get("origin")

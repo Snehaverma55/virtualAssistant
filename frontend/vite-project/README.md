@@ -10,7 +10,7 @@ General answers use the configured Gemini API. Weather is provided by Open-Meteo
 
 ## Backend API
 
-Set `VITE_API_URL` in the Vite project root `.env` to the backend origin. Requests use the shared Axios client in `src/config/api.js` and include session cookies. For a deployed frontend, configure the backend's `CORS_ORIGINS` environment variable with its exact origin (comma-separated if there is more than one). Production session cookies require HTTPS.
+Set `VITE_API_URL` in the Vite project root `.env` to the backend origin for local development. Vite proxies `/api` requests during development, and `vercel.json` routes them through Vercel in production so the browser uses the frontend's origin. Requests use the shared Axios client in `src/config/api.js` and include session cookies. Production session cookies require HTTPS.
 
 ## Vite template notes
 
