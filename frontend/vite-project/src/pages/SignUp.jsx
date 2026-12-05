@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import api from "../config/api";
 import bg from "../assets/authBg.png";
 
 function SignUp() {
@@ -16,27 +17,21 @@ function SignUp() {
     const formData = new FormData(event.currentTarget);
 
     try {
-      const response = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.get("name"),
-          email: formData.get("email"),
-          password: formData.get("password"),
-        }),
+      const { data } = await api.post("/api/auth/signup", {
+        name: formData.get("name"),
+        email: formData.get("email"),
+        password: formData.get("password"),
       });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "We couldn't create your account.");
-      }
 
       navigate("/customize", { state: { userName: data.name } });
     } catch (submitError) {
+      const message = submitError?.response?.data?.message;
       setError(
-        submitError instanceof Error
-          ? submitError.message
-          : "We couldn't create your account. Please try again.",
+        typeof message === "string"
+          ? message
+          : submitError instanceof Error
+            ? submitError.message
+            : "We couldn't create your account. Please try again.",
       );
     } finally {
       setIsSubmitting(false);

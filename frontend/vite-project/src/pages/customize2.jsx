@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import api from "../config/api";
 import defaultAssistantImage from "../assets/image1.png";
 
 function Customize2() {
@@ -19,22 +20,15 @@ function Customize2() {
     }
 
     try {
-      const response = await fetch("/api/user/update", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ assistantName: name }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || "Could not save the assistant name.");
-      }
+      await api.post("/api/user/update", { assistantName: name });
     } catch (saveError) {
+      const message = saveError?.response?.data?.message;
       setError(
-        saveError instanceof Error
-          ? saveError.message
-          : "Could not save the assistant name.",
+        typeof message === "string"
+          ? message
+          : saveError instanceof Error
+            ? saveError.message
+            : "Could not save the assistant name.",
       );
       return;
     }

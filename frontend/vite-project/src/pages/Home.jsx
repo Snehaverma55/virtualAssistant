@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import api from "../config/api";
 import defaultAssistantImage from "../assets/hero.png";
 
 function Home() {
@@ -32,17 +33,16 @@ function Home() {
     setIsLoggingOut(true);
 
     try {
-      const response = await fetch("/api/auth/logout", {
-        credentials: "include",
-      });
-      if (!response.ok) {
-        throw new Error("Could not log out. Please try again.");
-      }
-
+      await api.post("/api/auth/logout");
       navigate("/signin", { replace: true });
     } catch (error) {
+      const message = error?.response?.data?.message;
       setLogoutError(
-        error instanceof Error ? error.message : "Could not log out. Please try again.",
+        typeof message === "string"
+          ? message
+          : error instanceof Error
+            ? error.message
+            : "Could not log out. Please try again.",
       );
     } finally {
       setIsLoggingOut(false);
@@ -122,24 +122,14 @@ function Home() {
         /\bweather\b/i.test(trimmedCommand) &&
         !/\bweather\b.*\b(?:in|for|at)\s+\S+/i.test(trimmedCommand);
       const coordinates = needsLocation ? await requestLocation() : null;
-      const response = await fetch("/api/user/asktoassistant", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          command: trimmedCommand,
-          userName: state?.userName,
-          assistantName: state?.assistantName,
-          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          languageHint: browserLanguage,
-          ...coordinates,
-        }),
+      const { data } = await api.post("/api/user/asktoassistant", {
+        command: trimmedCommand,
+        userName: state?.userName,
+        assistantName: state?.assistantName,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        languageHint: browserLanguage,
+        ...coordinates,
       });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "I could not answer that.");
-      }
 
       const answer = data.response || "I am sorry, I could not answer that.";
       if (data.url) {
@@ -158,10 +148,13 @@ function Home() {
         speak(answer, resumeListening, data.language || browserLanguage);
       }
     } catch (error) {
+      const serverMessage = error?.response?.data?.message;
       const message =
-        error instanceof Error
-          ? error.message
-          : "I could not answer that. Please try again.";
+        typeof serverMessage === "string"
+          ? serverMessage
+          : error instanceof Error
+            ? error.message
+            : "I could not answer that. Please try again.";
       setAssistantError(message);
       speak(message, resumeListening);
     } finally {
