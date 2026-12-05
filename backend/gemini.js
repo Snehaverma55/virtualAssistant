@@ -1,28 +1,17 @@
 import axios from "axios";
 
-const GEMINI_INTERACTIONS_URL =
-  "https://generativelanguage.googleapis.com/v1beta/interactions";
-const DEFAULT_MODEL = "gemini-4-carbon";
+const DEFAULT_MODEL = "gemini-3.6-flash";
+const FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite"];
 
 function getTextOutput(data) {
-  if (typeof data?.output_text === "string") {
-    return data.output_text.trim();
-  }
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return "";
 
-  const outputTexts = Array.isArray(data?.outputs)
-    ? data.outputs
-        .filter((output) => output?.type === "text" && typeof output.text === "string")
-        .map((output) => output.text.trim())
-    : [];
-  const stepTexts = Array.isArray(data?.steps)
-    ? data.steps
-        .filter((step) => step?.type === "model_output" && Array.isArray(step.content))
-        .flatMap((step) => step.content)
-        .filter((content) => content?.type === "text" && typeof content.text === "string")
-        .map((content) => content.text.trim())
-    : [];
-
-  return [...outputTexts, ...stepTexts].filter(Boolean).join("\n").trim();
+  return parts
+    .filter((part) => typeof part?.text === "string")
+    .map((part) => part.text.trim())
+    .filter(Boolean)
+    .join("\n");
 }
 
 async function geminiResponse(
@@ -37,7 +26,9 @@ async function geminiResponse(
     throw new TypeError("A non-empty prompt is required.");
   }
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey =
+    process.env.GEMINI_API_KEY?.trim() ||
+    process.env.GEMINI_API_kEY?.trim();
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured.");
   }
@@ -55,24 +46,50 @@ async function geminiResponse(
     typeof systemInstruction === "string" && systemInstruction.trim()
       ? `${baseInstruction}\n${systemInstruction.trim()}`
       : baseInstruction;
-  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+  const preferredModel = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+  const models = [
+    preferredModel,
+    ...FALLBACK_MODELS.filter((model) => model !== preferredModel),
+  ];
+  let result;
 
-  const result = await axios.post(
-    GEMINI_INTERACTIONS_URL,
-    {
-      model,
-      input: prompt.trim(),
-      system_instruction: instruction,
-      store: false,
-    },
-    {
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      timeout: 30_000,
-    },
-  );
+  for (let index = 0; index < models.length; index += 1) {
+    const model = models[index];
+    try {
+      result = await axios.post(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          systemInstruction: {
+            parts: [{ text: instruction }],
+          },
+          generationConfig: {
+            temperature: 0.2,
+          },
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: prompt.trim() }],
+            },
+          ],
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          timeout: 30_000,
+        },
+      );
+      break;
+    } catch (error) {
+      const isTemporaryModelFailure = [429, 503].includes(error?.response?.status);
+      if (!isTemporaryModelFailure || index === models.length - 1) throw error;
+
+      console.warn(
+        `Gemini model ${model} returned HTTP ${error.response.status}; retrying with ${models[index + 1]}.`,
+      );
+    }
+  }
 
   const responseText = getTextOutput(result.data);
   if (!responseText) {

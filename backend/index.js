@@ -34,7 +34,11 @@ app.get("/", async (req, res) => {
     return res.status(502).json({ message: "Gemini could not generate a response." })
   }
 })
-app.listen(port, ()=>{
-   connectDB()
-    console.log("server started")
+const server = app.listen(port, "0.0.0.0", () => {
+  connectDB()
+  console.log(`server started on http://0.0.0.0:${port}`)
+})
+
+server.on("error", (error) => {
+  console.error("Backend listen failed:", error)
 })

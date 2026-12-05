@@ -9,12 +9,33 @@ function Customize2() {
   const [assistantName, setAssistantName] = useState("");
   const [error, setError] = useState("");
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const name = assistantName.trim();
 
     if (!name) {
       setError("Enter a name for your assistant to continue.");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/user/update", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assistantName: name }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.message || "Could not save the assistant name.");
+      }
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Could not save the assistant name.",
+      );
       return;
     }
 

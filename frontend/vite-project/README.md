@@ -1,5 +1,15 @@
 # React + Vite
 
+## Virtual assistant
+
+On `/home`, choose **Start talking** to have a hands-free voice conversation. The assistant detects the language of each request and replies in that language, including Hindi. Search and app commands open the destination in a new tab when allowed; if the browser blocks popups, the destination opens in the current tab. Weather requests can name a city or allow browser location access.
+
+Commands such as "open Instagram," "open calculator," and "open Spotify" open their web versions in a new tab; a browser cannot launch arbitrary installed desktop or phone apps. Voice recognition depends on browser support and microphone permission.
+
+General answers use the configured Gemini API. Weather is provided by Open-Meteo.
+
+## Vite template notes
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

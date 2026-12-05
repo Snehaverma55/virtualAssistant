@@ -1,20 +1,26 @@
 import jwt from "jsonwebtoken"
-const isAuth = async (req, res, next) =>{
-    try{
-        const token = req.cookies.token
-        if(!token){
-            return res.status(400).json({message: "token not found"})
-        }
-        const verifyToken = await jwt.verify(token, process.env.JWT_SECRET)
-        req.userId = verifyToken.userId
+const isAuth = (req, res, next) => {
+  const token = req.cookies?.token
+  if (!token) {
+    return res.status(401).json({ message: "Authentication is required." })
+  }
 
-    next()
-
-    } catch (error){
-        return res.status(500).json({message: "is Auth error"})
+  try {
+    const verifyToken = jwt.verify(token, process.env.JWT_SECRET)
+    if (typeof verifyToken === "string" || !verifyToken.userId) {
+      return res.status(401).json({ message: "Your session is invalid. Please sign in again." })
     }
 
+    req.userId = verifyToken.userId
+    return next()
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) {
+      return res.status(401).json({ message: "Your session is invalid. Please sign in again." })
+    }
 
+    console.error("Authentication check failed:", error)
+    return res.status(500).json({ message: "Could not verify your session." })
+  }
 }
 
 export default isAuth
